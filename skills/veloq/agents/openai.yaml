@@ -1,0 +1,6 @@
+interface:
+  display_name: "veloq"
+  short_description: "Find plugins and skills that improve on the default"
+  default_prompt: "Use $veloq to find plugins and skills that improve on the default approach to my task. Wait for my choice before starting."
+policy:
+  allow_implicit_invocation: true
