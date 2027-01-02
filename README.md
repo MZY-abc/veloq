@@ -6,7 +6,7 @@
 
 A discovery skill for Codex that starts with what you can already do.
 
-[Try it](#try-it) &nbsp; · &nbsp; [See a decision](#from-swatch-to-shirt) &nbsp; · &nbsp; [Install](#install) &nbsp; · &nbsp; [Read the rules](skills/veloq/SKILL.md)
+[Try it](#try-it) &nbsp; · &nbsp; [See a decision](#the-hidden-waterfall) &nbsp; · &nbsp; [Install](#install) &nbsp; · &nbsp; [Read the rules](skills/veloq/SKILL.md)
 
 </div>
 
@@ -17,22 +17,27 @@ A discovery skill for Codex that starts with what you can already do.
 Give veloq a task in your own language. Include any constraints that would rule out a candidate.
 
 ```text
-$veloq Turn a fabric photo into a rotatable 3D shirt. Keep the photo on my machine.
+$veloq Speed up the first load of my Next.js dashboard without changing the API.
 ```
 
 Codex sketches its likely approach, looks for plugins and skills that improve a specific step, and pauses. You can choose a candidate, combine compatible options, or keep the default. **An empty shortlist is a valid result.**
 
-## From swatch to shirt
+## The hidden waterfall
 
-Imagine you already have a shirt mesh. Codex can map your photograph onto it. Then you notice the pinstripes bend around the shoulders.
+Imagine Codex starts by profiling the dashboard's charts. Meanwhile, the server waits for the profile before it even asks for recent orders.
 
-> **The decision** · Would an extra skill help the pattern follow the fabric?
+```ts
+const profile = await getProfile(userId)
+const orders = await getRecentOrders(userId)
+```
+
+> **The decision** · Does the second request actually need the first result?
 
 | Stage | Gap | Candidate | Type | What changes |
 | --- | --- | --- | --- | --- |
-| Texture fitting | Stripes stretch across the sleeves | **A** · [blender-uv-texturing](https://skills.sh/roble3/cc-blender-skill/blender-uv-texturing) | Standalone skill (Unverified) | Adds guidance for inspecting UV islands and adjusting texture fit before export. |
+| Server data fetching | A rendering profile can miss sequential requests | **A** · [Vercel React Best Practices](https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/rules/async-parallel.md) | Standalone skill (Unverified) | Extends the review to request dependencies and identifies independent reads that can run in parallel. |
 
-**Tradeoff** · This example assumes the default approach skips a UV inspection. If that check is already covered, A drops out. The skill needs a compatible Blender setup. Local data handling and the connection to Blender still need verification.
+**What would change?** If both reads are independently authorized, they can start together with `Promise.all`. If the profile determines access to orders, keep that check first. If Codex already plans to trace request dependencies, A drops off the shortlist.
 
 **Your move** · “Use A” or “Keep the default.”
 
